@@ -175,7 +175,7 @@ fields such as payee names and addenda, before it is enabled. Authentication com
 3. RDFI incoming-credit monitoring once core data access exists
 4. Authentication, roles, encryption and a hosted multi-tenant deployment
 5. Agent layer, starting with the alert assistant 
-6. Refunds and customer service workflows 
+6. Refunds and customer service workflows with agents
 
 
 ## License

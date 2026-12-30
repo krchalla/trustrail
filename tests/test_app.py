@@ -11,9 +11,19 @@ def client(env, tmp_path):
     shutil.copy(env["db"], db)
     app = create_app(str(db), env["data"])
     app.config["TESTING"] = True
-    return app.test_client()
+    #return app.test_client()
+    c = app.test_client()
+    with c.session_transaction() as s:
+        s["user"] = "tester"
+    return c
 
-
+def test_login_required(client):
+    with client.session_transaction() as s:
+        s.clear()
+    r = client.get("/alerts")
+    assert r.status_code == 302 and "/login" in r.headers["Location"]
+    assert client.get("/login").status_code == 200
+    
 def test_pages_render(client):
     for url in ("/", "/alerts", "/policy", "/audit", "/report"):
         assert client.get(url).status_code == 200, url

@@ -3,11 +3,12 @@ from __future__ import annotations
 
 import json
 import os
+import secrets
 from pathlib import Path
 
 from flask import (Flask, Response, abort, flash, g, redirect, render_template, request, url_for)
 
-from . import audit, demo, detectors, engine, nacha, reports, store, workflow
+from . import audit, demo, detectors, engine, nacha, reports, store, workflow, auth
 
 LABELS = {
     "callback_required": "Callback required", "review": "Review", "clear": "Clear",
@@ -19,10 +20,13 @@ LABELS = {
 
 def create_app(db_path: str | None = None, data_dir: str | None = None) -> Flask:
     app = Flask(__name__)
-    app.secret_key = os.environ.get("TRUSTRAIL_SECRET", "demo-only-not-a-secret")
+   # app.secret_key = os.environ.get("TRUSTRAIL_SECRET", "demo-only-not-a-secret")
+    app.secret_key = os.environ.get("TRUSTRAIL_SECRET") or secrets.token_hex(32)
     app.config["DB"] = db_path or os.environ.get("TRUSTRAIL_DB", "trustrail.db")
     app.config["DATA"] = data_dir or os.environ.get("TRUSTRAIL_DATA", "demo_data")
     app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024
+
+    auth.init_auth(app)
 
     if not os.path.exists(app.config["DB"]):
         demo.init_demo(app.config["DB"], app.config["DATA"])
