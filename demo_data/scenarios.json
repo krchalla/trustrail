@@ -1,0 +1,70 @@
+[
+  {
+    "key": "clean_payroll",
+    "title": "Clean payroll with a new hire",
+    "description": "Riverside Dental's regular bi-weekly payroll, including one new employee. Normal amounts, normal accounts, normal timing. Expected: no alerts.",
+    "file": "scenario_clean_payroll.ach",
+    "expected": {
+      "attack_ids": [],
+      "legit_change_ids": [],
+      "batch_attack": false,
+      "clean": true
+    }
+  },
+  {
+    "key": "payroll_diversion",
+    "title": "Payroll diversion to a shared account",
+    "description": "Brightpath's payroll file arrives one day before pay date. Three employees are paid their exact usual amounts, but to a brand-new account they all share. A dollar-threshold rule sees nothing unusual.",
+    "file": "scenario_payroll_diversion.ach",
+    "expected": {
+      "attack_ids": [
+        "B1002",
+        "B1003",
+        "B1004"
+      ],
+      "legit_change_ids": [],
+      "batch_attack": false,
+      "clean": false
+    }
+  },
+  {
+    "key": "vendor_bec",
+    "title": "Vendor impersonation (bank details changed)",
+    "description": "Northside's monthly vendor run. SUMMIT OFFICE SUPPLY 'sent new bank details' by email; the payment is the exact contract amount, to a new account at a different bank.",
+    "file": "scenario_vendor_bec.ach",
+    "expected": {
+      "attack_ids": [
+        "V102"
+      ],
+      "legit_change_ids": [],
+      "batch_attack": false,
+      "clean": false
+    }
+  },
+  {
+    "key": "legit_bank_switch",
+    "title": "Legitimate employee bank switch",
+    "description": "Greenleaf's payroll. IRENE ROSSI really did change banks. The system flags it (it cannot know), a callback to the number on file confirms it, and the new account is trusted afterwards.",
+    "file": "scenario_legit_bank_switch.ach",
+    "expected": {
+      "attack_ids": [],
+      "legit_change_ids": [
+        "G1001"
+      ],
+      "batch_attack": false,
+      "clean": false
+    }
+  },
+  {
+    "key": "compromised_originator",
+    "title": "Compromised originator: off-cycle Same Day batch",
+    "description": "An unscheduled Same Day ACH batch from Northside: 26 brand-new payees, several sharing one account, several times the originator's usual volume.",
+    "file": "scenario_compromised_originator.ach",
+    "expected": {
+      "attack_ids": [],
+      "legit_change_ids": [],
+      "batch_attack": true,
+      "clean": false
+    }
+  }
+]

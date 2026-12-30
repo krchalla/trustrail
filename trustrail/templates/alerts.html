@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_macros.html" import chip %}
+{% block title %}Alerts{% endblock %}
+{% block body %}
+<h1>Alert queue</h1>
+<p class="lead">Highest risk first. Open an alert to see why it was raised and to record a callback or decision.</p>
+<p>
+  <a class="btn {{ '' if show == 'open' else 'secondary' }}" href="{{ url_for('alerts', show='open') }}">Open</a>
+  <a class="btn {{ '' if show == 'all' else 'secondary' }}" href="{{ url_for('alerts', show='all') }}">All</a>
+  <a class="btn secondary" href="{{ url_for('export_alerts') }}">Export CSV</a>
+</p>
+<section class="card">
+  {% if items %}
+  <div class="table-scroll"><table>
+    <tr><th class="num">Score</th><th>Severity</th><th>Originator</th><th>Payee</th><th class="num">Amount</th><th>Detectors</th><th>Status</th><th></th></tr>
+    {% for a in items %}
+    <tr>
+      <td class="num">{{ a.score }}</td><td>{{ chip(a.severity) }}</td><td>{{ a.company_name }}<br><span class="muted small">effective {{ a.effective_date }}</span></td>
+      <td>{{ a.ename or 'Batch-level' }}</td><td class="num">{% if a.amount_cents is not none %}{{ a.amount_cents|money }}{% endif %}</td>
+      <td class="mono">{{ a.codes|join(' ') }}</td><td>{{ chip(a.status) }}</td>
+      <td><a href="{{ url_for('batch', batch_id=a.batch_id) }}#alert-{{ a.id }}">Review</a></td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<p class="muted">{{ 'No open alerts.' if show == 'open' else 'No alerts yet.' }}</p>{% endif %}
+</section>
+{% endblock %}

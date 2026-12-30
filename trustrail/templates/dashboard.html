@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "_macros.html" import chip %}
+{% block title %}Review files{% endblock %}
+{% block body %}
+<h1>Review an ACH file before it is sent</h1>
+<p class="lead">Drop an outbound NACHA file here before it goes to your ACH operator or sponsor bank. Each entry is compared with this institution's payment history, and anything unusual comes back with a plain-English reason and a callback step.</p>
+
+<div class="stats">
+  <div class="stat"><b>{{ s.batches }}</b><span>Batches reviewed</span></div>
+  <div class="stat"><b>{{ s.entries }}</b><span>Entries reviewed</span></div>
+  <div class="stat"><b>{{ s.open }}</b><span>Open alerts</span></div>
+  <div class="stat"><b>{{ held }}</b><span>Batches on hold</span></div>
+</div>
+
+<div class="grid2">
+  <section class="card">
+    <h2>Scan a NACHA file</h2>
+    <form method="post" action="{{ url_for('upload') }}" enctype="multipart/form-data">
+      <input type="file" name="file" required>
+      <p class="actions"><button type="submit">Scan file</button></p>
+    </form>
+    <p class="muted small">Baseline history loaded for this demo: {{ s.baseline_batches }} synthetic batches over six months for five fictional originators.</p>
+    <form method="post" action="{{ url_for('reset') }}" onsubmit="return confirm('Reset the demo? This clears all alerts, decisions and the audit log.');">
+      <button class="secondary" type="submit">Reset demo</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Demo scenarios</h2>
+    {% for sc in scenarios %}
+    <div class="scenario">
+      <div><strong>{{ sc.title }}</strong><p>{{ sc.description }}</p></div>
+      <form method="post" action="{{ url_for('run_scenario', key=sc.key) }}"><button class="secondary" type="submit">Run</button></form>
+    </div>
+    {% else %}<p class="muted">No scenarios found. Run <code>python -m trustrail init</code>.</p>{% endfor %}
+  </section>
+</div>
+
+<section class="card">
+  <h2>Recent batches</h2>
+  {% if batches %}
+  <div class="table-scroll"><table>
+    <tr><th>Originator</th><th>Type</th><th>Effective</th><th class="num">Entries</th><th class="num">Credits</th><th class="num">Debits</th><th>Result</th><th>Status</th><th></th></tr>
+    {% for b in batches %}
+    <tr>
+      <td>{{ b.company_name }}</td><td>{{ b.sec }} · {{ b.description }}</td><td>{{ b.effective_date }}</td>
+      <td class="num">{{ b.entry_count }}</td><td class="num">{{ b.total_credit|money }}</td><td class="num">{{ b.total_debit|money }}</td>
+      <td>{{ chip(b.severity) }}</td><td>{{ chip(b.status) }}</td>
+      <td><a href="{{ url_for('batch', batch_id=b.id) }}">Open</a></td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<p class="muted">Nothing reviewed yet. Run a scenario or upload a file.</p>{% endif %}
+</section>
+{% endblock %}

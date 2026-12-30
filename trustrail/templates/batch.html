@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% from "_macros.html" import chip %}
+{% block title %}Batch {{ b.id }}{% endblock %}
+{% block body %}
+<p class="small"><a href="{{ url_for('dashboard') }}">&larr; Review files</a></p>
+<h1>{{ b.company_name }} <span class="muted" style="font-weight:400">· {{ b.sec }} {{ b.description }}</span></h1>
+<p>{{ chip(b.severity) }} {{ chip(b.status) }}</p>
+
+<section class="card">
+  <dl class="meta">
+    <div><dt>File</dt><dd>{{ f.filename }}</dd></div>
+    <div><dt>Effective date</dt><dd>{{ b.effective_date }}</dd></div>
+    <div><dt>File created</dt><dd>{{ b.file_date }}</dd></div>
+    <div><dt>Entries</dt><dd>{{ b.entry_count }}</dd></div>
+    <div><dt>Total credits</dt><dd>{{ b.total_credit|money }}</dd></div>
+    <div><dt>Total debits</dt><dd>{{ b.total_debit|money }}</dd></div>
+  </dl>
+  {% if warnings %}<div class="callout"><strong>File warnings:</strong> {{ warnings|join('; ') }}</div>{% endif %}
+</section>
+
+{% if b.status == 'clear' %}
+<div class="card"><strong class="ok">No alerts.</strong> Every entry is consistent with this institution's history for this originator. The batch has been recorded and added to the baseline.</div>
+{% endif %}
+{% if b.status == 'held' %}<div class="callout"><strong>Batch on hold.</strong> At least one alert was marked as suspected fraud. Do not release this batch until the matter is resolved under your fraud-response procedure.</div>{% endif %}
+{% if b.status == 'approved' %}<div class="card"><strong class="ok">All alerts resolved as legitimate.</strong> The batch can be released and its entries are now part of the trusted history.</div>{% endif %}
+
+{% for a in alerts %}
+<section class="card alert sev-{{ a.severity }} {{ 'done' if a.status != 'open' }}" id="alert-{{ a.id }}">
+  <header>
+    {{ chip(a.severity) }}
+    <strong class="grow">
+      {% if a.entry %}{{ a.entry.name }} <span class="muted">· {{ a.entry.amount_cents|money }} · RTN {{ a.entry.rtn }} · {{ a.entry.account|mask }}</span>
+      {% else %}Batch-level alert{% endif %}
+    </strong>
+    <span class="muted">risk score {{ a.score }}/100</span>
+    {{ chip(a.status) }}
+  </header>
+  <ul class="signals">
+    {% for s in a.signals %}
+    <li><span class="pts">+{{ s.weight }}</span><span class="tag">{{ s.code }} {{ s.detector }}</span><br>{{ s.reason }}</li>
+    {% endfor %}
+  </ul>
+  {% if a.status == 'open' %}
+    {% if a.severity == 'callback_required' %}
+    <div class="callout"><strong>Recommended:</strong> call the payee or originator contact using a phone number <u>already on file</u>, not one from this file or from any email or message asking for the change, before releasing this payment.</div>
+    {% endif %}
+    <form method="post" action="{{ url_for('alert_disposition', alert_id=a.id) }}">
+      <div class="row2">
+        <div><label>Spoke with (for callback verification)</label><input type="text" name="verified_with" placeholder="Name and role, number from file on record"></div>
+        <div><label>Your name</label><input type="text" name="by" value="Demo analyst"></div>
+      </div>
+      <label>Note (required for hold or escalation)</label><textarea name="note" rows="2"></textarea>
+      <div class="actions">
+        <button class="good" name="disposition" value="callback_verified">Callback verified: legitimate</button>
+        <button class="secondary" name="disposition" value="cleared">Clear: no action</button>
+        <button class="warn" name="disposition" value="escalated">Escalate</button>
+        <button class="danger" name="disposition" value="suspected_fraud">Suspected fraud: hold</button>
+      </div>
+    </form>
+  {% else %}
+    <p class="small muted">Decision: <strong>{{ a.disposition|label }}</strong> by {{ a.disposed_by }} on {{ a.disposed_ts|when }}{% if a.verified_with %} · spoke with {{ a.verified_with }}{% endif %}{% if a.disposed_note %}<br>Note: {{ a.disposed_note }}{% endif %}</p>
+  {% endif %}
+</section>
+{% endfor %}
+
+<section class="card">
+  <h2>Entries in this batch</h2>
+  <div class="table-scroll"><table>
+    <tr><th>#</th><th>Payee</th><th>ID</th><th>Type</th><th>RTN</th><th>Account</th><th class="num">Amount</th><th></th></tr>
+    {% for e in entries %}
+    <tr class="{{ 'flag' if e.alert_id }} {{ 'hot' if e.alert_severity == 'callback_required' }}">
+      <td>{{ e.idx + 1 }}</td><td>{{ e.name }}</td><td class="mono">{{ e.individual_id }}</td>
+      <td>{{ 'Credit' if e.txn_code[-1] in '234' else 'Debit' }}</td>
+      <td class="mono">{{ e.rtn }}</td><td class="mono">{{ e.account|mask }}</td><td class="num">{{ e.amount_cents|money }}</td>
+      <td>{% if e.alert_id %}<a href="#alert-{{ e.alert_id }}">{{ chip(e.alert_severity) }}</a>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table></div>
+</section>
+{% endblock %}

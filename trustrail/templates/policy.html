@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Policy{% endblock %}
+{% block body %}
+<h1>Monitoring policy <span class="muted" style="font-weight:400">· version {{ version }}</span></h1>
+<p class="lead">These thresholds define the institution's risk-based process. Every change creates a new version and is written to the audit log with who made it and why. A change applies to files scanned from that point on.</p>
+
+<section class="card">
+  <h2>Thresholds</h2>
+  <form method="post">
+    <div class="row2">
+      {% for key, label, typ, help in fields %}
+      <div><label for="{{ key }}">{{ label }}</label>
+        <input type="number" step="any" min="0" id="{{ key }}" name="{{ key }}" value="{{ config[key] }}">
+        <div class="muted small">{{ help }}</div></div>
+      {% endfor %}
+    </div>
+    <div class="row2">
+      <div><label>Changed by</label><input type="text" name="by" value="Demo administrator"></div>
+      <div><label>Reason for change</label><input type="text" name="note" placeholder="Required"></div>
+    </div>
+    <p class="actions"><button type="submit">Save new version</button></p>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Detectors in use</h2>
+  <div class="table-scroll"><table>
+    <tr><th>Code</th><th>Detector</th><th>What it looks for</th></tr>
+    {% for d in detectors %}<tr><td class="mono">{{ d.code }}</td><td>{{ d.name }}</td><td>{{ d.description }}</td></tr>{% endfor %}
+  </table></div>
+</section>
+
+<section class="card">
+  <h2>Version history</h2>
+  <div class="table-scroll"><table>
+    <tr><th>Version</th><th>When</th><th>By</th><th>Reason</th></tr>
+    {% for h in history %}<tr><td>{{ h.version }}</td><td>{{ h.created_ts|when }}</td><td>{{ h.created_by }}</td><td>{{ h.note }}</td></tr>{% endfor %}
+  </table></div>
+</section>
+{% endblock %}

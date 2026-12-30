@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Evidence pack{% endblock %}
+{% block body %}
+<h1>Evidence pack</h1>
+<p class="lead">{{ s.disclaimer }}</p>
+<p class="noprint">
+  <a class="btn" href="{{ url_for('report_pdf') }}">Download PDF</a>
+  <a class="btn secondary" href="{{ url_for('export_alerts') }}">Alerts CSV</a>
+  <a class="btn secondary" href="{{ url_for('export_audit') }}">Audit log CSV</a>
+  <button class="secondary" onclick="window.print()">Print</button>
+</p>
+
+<section class="card">
+  <h2>Activity summary</h2>
+  <div class="stats" style="margin-bottom:0">
+    <div class="stat"><b>{{ s.files }}</b><span>Files scanned</span></div>
+    <div class="stat"><b>{{ s.entries }}</b><span>Entries scanned</span></div>
+    <div class="stat"><b>{{ s.alerts_total }}</b><span>Alerts raised</span></div>
+    <div class="stat"><b>{{ s.open }}</b><span>Alerts open</span></div>
+  </div>
+  <p>Resolved as legitimate: <strong>{{ (s.legit_pct ~ '%') if s.legit_pct is not none else 'n/a' }}</strong>
+     of {{ s.resolved }} decided alerts. Median time to decision: <strong>{{ (s.median_minutes ~ ' min') if s.median_minutes is not none else 'n/a' }}</strong>.</p>
+</section>
+
+<section class="card">
+  <h2>Detectors in use</h2>
+  <div class="table-scroll"><table>
+    <tr><th>Code</th><th>Detector</th><th>What it looks for</th><th class="num">Alerts</th></tr>
+    {% for d in s.detectors %}<tr><td class="mono">{{ d.code }}</td><td>{{ d.name }}</td><td>{{ d.description }}</td><td class="num">{{ d.fired }}</td></tr>{% endfor %}
+  </table></div>
+</section>
+
+<section class="card">
+  <h2>Active policy (version {{ s.policy_version }})</h2>
+  <div class="table-scroll"><table>
+    <tr><th>Setting</th><th class="num">Value</th></tr>
+    {% for k, v in s.policy.items() %}<tr><td class="mono">{{ k }}</td><td class="num">{{ v }}</td></tr>{% endfor %}
+  </table></div>
+  <h3 style="margin-top:14px">Change history</h3>
+  <div class="table-scroll"><table>
+    <tr><th>Version</th><th>When</th><th>By</th><th>Reason</th></tr>
+    {% for h in s.policy_history %}<tr><td>{{ h.version }}</td><td>{{ h.created_ts|when }}</td><td>{{ h.created_by }}</td><td>{{ h.note }}</td></tr>{% endfor %}
+  </table></div>
+</section>
+
+<section class="card">
+  <h2>Audit log integrity</h2>
+  {% if s.audit.ok %}<span class="ok">Hash chain verified:</span> {{ s.audit.count }} records, no breaks.
+  {% else %}<span class="bad">Hash chain broken at record {{ s.audit.broken_at }}.</span>{% endif %}
+</section>
+
+<section class="card">
+  <h2>Annual review checklist</h2>
+  <p class="muted">To be completed by the institution. These are suggested review points, not a statement of what the rules require.</p>
+  <ul class="checklist">{% for item in s.checklist %}<li>{{ item }}</li>{% endfor %}</ul>
+  <p style="margin-top:22px">Reviewed by: ________________________ &nbsp; Title: ________________ &nbsp; Date: ____________</p>
+</section>
+{% endblock %}

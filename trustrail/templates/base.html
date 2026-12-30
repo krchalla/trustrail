@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}TrustRail{% endblock %} · TrustRail demo</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="banner">Demo on synthetic data. Results here are not real-world performance, and this tool does not by itself make an institution compliant with the Nacha rules.</div>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="{{ url_for('dashboard') }}">TrustRail</a>
+      <span class="tenant">{{ tenant_name }}</span>
+      <nav>
+        <a href="{{ url_for('dashboard') }}" class="{{ 'on' if request.endpoint in ('dashboard','batch') }}">Review files</a>
+        <a href="{{ url_for('alerts') }}" class="{{ 'on' if request.endpoint == 'alerts' }}">Alerts{% if open_alerts %}<span class="badge">{{ open_alerts }}</span>{% endif %}</a>
+        <a href="{{ url_for('policy') }}" class="{{ 'on' if request.endpoint == 'policy' }}">Policy</a>
+        <a href="{{ url_for('audit_log') }}" class="{{ 'on' if request.endpoint == 'audit_log' }}">Audit log</a>
+        <a href="{{ url_for('report') }}" class="{{ 'on' if request.endpoint == 'report' }}">Evidence pack</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    {% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
+    {% block body %}{% endblock %}
+  </main>
+  <footer class="wrap muted">TrustRail is an open demo: deterministic, explainable detectors; every decision is recorded in a tamper-evident audit log.</footer>
+</body>
+</html>

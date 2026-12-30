@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Audit log{% endblock %}
+{% block body %}
+<h1>Audit log</h1>
+<p class="lead">An append-only record of every scan, alert, decision and policy change. Each record includes a hash of the one before it, so any later edit or deletion breaks the chain and shows up here.</p>
+<div class="card">
+  {% if check.ok %}<span class="ok">Chain verified:</span> {{ check.count }} records, no breaks.
+  {% else %}<span class="bad">Chain broken at record {{ check.broken_at }}.</span> Records after this point cannot be trusted.{% endif %}
+  <a class="btn secondary" style="float:right" href="{{ url_for('export_audit') }}">Export CSV</a>
+</div>
+<section class="card">
+  <div class="table-scroll"><table>
+    <tr><th>#</th><th>When</th><th>Actor</th><th>Action</th><th>Object</th><th>Detail</th><th>Hash</th></tr>
+    {% for r in rows %}
+    <tr><td>{{ r.id }}</td><td>{{ r.ts|when }}</td><td>{{ r.actor }}</td><td>{{ r.action }}</td>
+      <td>{{ r.object_type }} {{ r.object_id }}</td><td class="mono" style="max-width:340px;word-break:break-word">{{ r.detail }}</td>
+      <td class="mono">{{ r.hash[:10] }}</td></tr>
+    {% endfor %}
+  </table></div>
+  <p class="muted small">Showing the most recent 300 records. The CSV export contains all of them.</p>
+</section>
+{% endblock %}
