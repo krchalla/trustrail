@@ -179,10 +179,7 @@ fields such as payee names and addenda, before it is enabled. Authentication com
 
 
 ## License
-
-The code is MIT licensed (see `LICENSE`). If you may offer this
-commercially later, decide on the license first: a permissive license cannot be withdrawn from versions
-already released.
+The code is licensed under the MIT License — see [LICENSE](LICENSE) for details.
 
 ## Trademark
 
